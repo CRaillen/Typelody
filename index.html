@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typelody — Your Typing, Your Melody</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #07070f; --surface: #0f0f1a; --surface2: #141424; --border: #1e1e32;
+  --text: #e8e8f2; --muted: #5a5a80; --muted2: #3a3a58;
+  --accent: #8070f0; --accent-rgb: 128, 112, 240;
+  --accent-dim: rgba(128,112,240,0.12); --accent-glow: rgba(128,112,240,0.25);
+  --font-display: 'Syne', sans-serif; --font-body: 'Inter', sans-serif; --font-mono: 'Space Mono', monospace;
+}
+body.theme-lofi      { --accent:#f0a070;--accent-rgb:240,160,112;--accent-dim:rgba(240,160,112,0.12);--accent-glow:rgba(240,160,112,0.22); }
+body.theme-adventure { --accent:#70d080;--accent-rgb:112,208,128;--accent-dim:rgba(112,208,128,0.12);--accent-glow:rgba(112,208,128,0.22); }
+body.theme-fantasy   { --accent:#c070f0;--accent-rgb:192,112,240;--accent-dim:rgba(192,112,240,0.12);--accent-glow:rgba(192,112,240,0.22); }
+body.theme-scifi     { --accent:#50d0f0;--accent-rgb:80,208,240;--accent-dim:rgba(80,208,240,0.12);--accent-glow:rgba(80,208,240,0.22); }
+body.theme-midnight  { --accent:#4060d0;--accent-rgb:64,96,208;--accent-dim:rgba(64,96,208,0.12);--accent-glow:rgba(64,96,208,0.22); }
+body.theme-tropical  { --accent:#f0d040;--accent-rgb:240,208,64;--accent-dim:rgba(240,208,64,0.12);--accent-glow:rgba(240,208,64,0.22); }
+body.theme-rainy     { --accent:#70a0c0;--accent-rgb:112,160,192;--accent-dim:rgba(112,160,192,0.12);--accent-glow:rgba(112,160,192,0.22); }
+body.theme-retro     { --accent:#f06040;--accent-rgb:240,96,64;--accent-dim:rgba(240,96,64,0.12);--accent-glow:rgba(240,96,64,0.22); }
+body.theme-nature    { --accent:#80c060;--accent-rgb:128,192,96;--accent-dim:rgba(128,192,96,0.12);--accent-glow:rgba(128,192,96,0.22); }
+body { background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;position:relative; }
+.ambient { position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden; }
+.orb { position:absolute;border-radius:50%;filter:blur(100px);opacity:0.07;transition:opacity 0.5s ease; }
+.orb1 { width:500px;height:500px;background:var(--accent);top:-180px;left:-150px; }
+.orb2 { width:400px;height:400px;background:var(--accent);bottom:-120px;right:-100px; }
+.orb3 { width:300px;height:300px;background:var(--accent);top:45%;left:50%;transform:translate(-50%,-50%); }
+/* Orb pulse via class — no per-keystroke setTimeout */
+.orb.pulse { opacity:0.18; }
+.app { position:relative;z-index:10;width:100%;max-width:720px;padding:1.5rem 2rem 2rem;display:flex;flex-direction:column;align-items:center;gap:0; }
+.topbar { width:100%;display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.8rem; }
+.logo { font-family:var(--font-display);font-size:1.35rem;font-weight:800;letter-spacing:-0.02em;color:var(--text); }
+.logo span { color:var(--accent); }
+.topbar-right { display:flex;align-items:flex-start;gap:0.6rem; }
+.topbar-toggles-col { display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem; }
+.variant-toggle { position:relative;display:flex;align-items:center;gap:0.4rem;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:0.28rem 0.6rem;cursor:pointer;transition:border-color 0.2s; }
+.variant-toggle:hover { border-color:var(--accent); }
+.variant-toggle .vt-label { font-family:var(--font-body);font-size:0.6rem;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase; }
+.variant-toggle .vt-val { font-family:var(--font-body);font-size:0.6rem;font-weight:700;color:var(--accent); }
+.variant-toggle .tooltip { display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:0.6rem 0.8rem;font-size:0.72rem;letter-spacing:0.08em;color:var(--text);z-index:100;width:240px;white-space:normal;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,0.4); }
+.variant-toggle:hover .tooltip { display:block; }
+.sound-mode-wrap { position:relative; }
+.sound-mode-btn { display:flex;align-items:center;gap:0.4rem;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:0.28rem 0.6rem;cursor:pointer;transition:border-color 0.2s;user-select:none; }
+.sound-mode-btn:hover { border-color:var(--accent); }
+.sound-mode-btn.open { border-color:var(--accent);background:var(--accent-dim); }
+.sound-mode-btn .vt-label { font-family:var(--font-body);font-size:0.6rem;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase; }
+.sound-mode-btn .vt-val { font-family:var(--font-body);font-size:0.6rem;font-weight:700;color:var(--accent); }
+.sound-mode-btn .sm-arrow { font-size:0.5rem;color:var(--muted);margin-left:0.1rem;transition:transform 0.15s; }
+.sound-mode-btn.open .sm-arrow { transform:rotate(180deg); }
+.sound-mode-dropdown { display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--surface2);border:1px solid var(--border);border-radius:8px;z-index:200;min-width:180px;box-shadow:0 8px 24px rgba(0,0,0,0.5);overflow:hidden; }
+.sound-mode-dropdown.open { display:block; }
+.sm-option { padding:0.55rem 0.85rem;cursor:pointer;transition:background 0.15s;display:flex;flex-direction:column;gap:0.1rem;border-bottom:1px solid var(--border); }
+.sm-option:last-child { border-bottom:none; }
+.sm-option:hover { background:var(--accent-dim); }
+.sm-option.active { background:var(--accent-dim); }
+.sm-option-name { font-family:var(--font-body);font-size:0.72rem;font-weight:600;color:var(--text); }
+.sm-option.active .sm-option-name { color:var(--accent); }
+.sm-option-desc { font-family:var(--font-body);font-size:0.62rem;color:var(--muted);line-height:1.3; }
+.zen-style-btn { font-family:var(--font-body);font-size:0.6rem;font-weight:700;letter-spacing:0.08em;color:var(--accent);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:0.28rem 0.6rem;cursor:pointer;transition:all 0.2s;position:relative; }
+.zen-style-btn:hover { border-color:var(--accent);color:var(--accent); }
+.zen-style-btn .tooltip { display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:0.6rem 0.8rem;font-size:0.72rem;color:var(--text);z-index:100;width:220px;white-space:normal;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,0.4); }
+.zen-style-btn:hover .tooltip { display:block; }
+.conductor-wrap { position:relative;width:200px;height:200px;margin:0 auto 1.8rem;flex-shrink:0; }
+.conductor-ring { position:absolute;inset:0;border-radius:50%;border:2px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:border-color 0.3s,box-shadow 0.3s;background:radial-gradient(circle at center,var(--accent-dim) 0%,transparent 70%); }
+.conductor-ring.active { border-color:var(--accent);box-shadow:0 0 40px var(--accent-glow),inset 0 0 40px var(--accent-dim); }
+@keyframes breathe { 0%,100%{transform:scale(1);opacity:0.5}50%{transform:scale(1.04);opacity:0.8} }
+.ring-outer { position:absolute;inset:-10px;border-radius:50%;border:1px solid var(--accent);opacity:0.2;animation:breathe 3s ease-in-out infinite;transition:opacity 0.4s; }
+.ring-outer.active { opacity:0.5;animation-duration:0.4s; }
+@keyframes ring-pulse { 0%{transform:scale(1);opacity:0.6}50%{transform:scale(1.15);opacity:0.15}100%{transform:scale(1.3);opacity:0} }
+.ring-pulse-el { position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--accent);opacity:0;pointer-events:none; }
+.ring-pulse-el.fire { animation:ring-pulse 0.5s ease-out forwards; }
+.note-name { font-family:var(--font-display);font-size:3rem;font-weight:800;color:var(--accent);line-height:1;transition:color 0.15s; }
+.note-sub { font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.12em;color:var(--muted);margin-top:0.2rem;text-transform:uppercase; }
+.sound-mode-badge { font-family:var(--font-mono);font-size:0.52rem;letter-spacing:0.1em;color:var(--muted2);margin-top:0.35rem;text-transform:uppercase;transition:color 0.3s; }
+.sound-mode-badge.musical { color:var(--accent);opacity:0.7; }
+.piano-roll-wrap { width:100%;margin-bottom:1.4rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;height:64px;position:relative; }
+#rollCanvas { width:100%;height:100%;display:block; }
+.stats-row { display:flex;justify-content:center;gap:2rem;margin-bottom:1.6rem;width:100%; }
+.stat { text-align:center; }
+.stat-val { font-family:var(--font-mono);font-size:1.3rem;font-weight:700;color:var(--text);transition:color 0.2s; }
+.stat-lbl { font-size:0.6rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:0.1rem; }
+.selector-section { width:100%;margin-bottom:1.1rem; }
+.selector-label { font-family:var(--font-mono);font-size:0.58rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted2);margin-bottom:0.45rem; }
+.btn-row { display:flex;flex-wrap:wrap;gap:0.45rem; }
+.pill { font-family:var(--font-body);font-size:0.78rem;font-weight:500;padding:0.38rem 0.85rem;border-radius:50px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;transition:all 0.18s ease;white-space:nowrap;user-select:none; }
+.pill:hover { border-color:var(--accent);color:var(--accent); }
+.pill.active { border-color:var(--accent);color:var(--accent);background:var(--accent-dim); }
+.pill.theme-pill { display:flex;align-items:center;gap:0.4rem; }
+.theme-dot { width:7px;height:7px;border-radius:50%;flex-shrink:0;opacity:0.8; }
+.color-row { display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap; }
+#colorPicker { width:32px;height:32px;border-radius:50%;border:1px solid var(--border);cursor:pointer;padding:0;background:none;overflow:hidden;-webkit-appearance:none; }
+#colorPicker::-webkit-color-swatch-wrapper { padding:0; }
+#colorPicker::-webkit-color-swatch { border:none;border-radius:50%; }
+.bottom-controls { display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;width:100%;margin-bottom:1.2rem; }
+.ctrl-btn { font-family:var(--font-body);font-size:0.78rem;font-weight:500;padding:0.45rem 1rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;transition:all 0.18s; }
+.ctrl-btn:hover { border-color:var(--accent);color:var(--accent); }
+.ctrl-btn.zen-active { border-color:var(--accent);color:var(--accent);background:var(--accent-dim); }
+.ctrl-btn.download-btn { text-decoration:none;border-color:var(--accent);color:var(--accent);background:var(--accent-dim);font-weight:600; }
+.donation-row { width:100%;display:flex;align-items:center;justify-content:center;gap:0.5rem;flex-wrap:wrap;padding-top:0.8rem;border-top:1px solid var(--border); }
+.donation-text { font-size:0.72rem;color:var(--muted); }
+.donate-btn { font-family:var(--font-body);font-size:0.72rem;font-weight:500;padding:0.3rem 0.75rem;border-radius:50px;border:1px solid var(--border);background:var(--surface);color:var(--muted);text-decoration:none;cursor:pointer;transition:all 0.18s; }
+.donate-btn:hover { border-color:var(--accent);color:var(--accent); }
+.donate-btn.wise { border-color:rgba(0,180,130,0.4);color:#00b482; }
+.donate-btn.wise:hover { background:rgba(0,180,130,0.1); }
+.donate-btn.paypal { border-color:rgba(0,100,220,0.4);color:#4a9ef0; }
+.donate-btn.paypal:hover { background:rgba(0,100,220,0.08); }
+.donate-btn.email { border-color:rgba(160,120,255,0.3);color:#a080f0;font-size:0.68rem; }
+.donate-btn.email:hover { background:rgba(160,120,255,0.08); }
+body.zen-mode .app { opacity:0;pointer-events:none;transition:opacity 0.35s; }
+.zen-pill { position:fixed;bottom:1.6rem;left:50%;transform:translateX(-50%);background:rgba(15,15,26,0.96);border:1px solid var(--border);border-radius:50px;padding:0.55rem 1.3rem;display:flex;align-items:center;gap:1rem;backdrop-filter:blur(16px);z-index:200;opacity:0;pointer-events:none;transition:opacity 0.35s;box-shadow:0 8px 32px rgba(0,0,0,0.5); }
+body.zen-mode .zen-pill { opacity:1;pointer-events:all; }
+.zen-wave { display:flex;align-items:center;gap:2px;height:18px; }
+.zen-wave-bar { width:3px;background:var(--accent);border-radius:2px;height:4px;transition:height 0.08s ease; }
+.zen-note-label { font-family:var(--font-mono);font-size:0.82rem;font-weight:700;color:var(--accent);min-width:2.2rem; }
+.zen-phrase { font-size:0.62rem;color:var(--muted);font-family:var(--font-mono);letter-spacing:0.06em; }
+.zen-exit { font-size:0.65rem;color:var(--muted);background:none;border:1px solid var(--border);border-radius:4px;padding:0.15rem 0.5rem;cursor:pointer;font-family:var(--font-body);transition:color 0.2s; }
+.zen-exit:hover { color:var(--text); }
+.toast { position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.7rem 1rem;font-size:0.78rem;color:var(--text);z-index:300;opacity:0;pointer-events:none;transition:opacity 0.3s;box-shadow:0 8px 24px rgba(0,0,0,0.4); }
+.toast.show { opacity:1;pointer-events:all; }
+.asmr-section { width:100%;margin-bottom:1.1rem; }
+.asmr-ambient-grid { display:flex;flex-wrap:wrap;gap:0.45rem; }
+.pill.ambient-active { border-color:var(--accent);color:var(--accent);background:var(--accent-dim); }
+.asmr-vol-row { display:flex;align-items:center;gap:0.7rem;margin-top:0.5rem; }
+.asmr-vol-label { font-family:var(--font-mono);font-size:0.58rem;letter-spacing:0.1em;color:var(--muted2);text-transform:uppercase;white-space:nowrap; }
+.asmr-vol-slider { flex:1;accent-color:var(--accent);cursor:pointer; }
+.sample-loading-row { width:100%;display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.8rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:0.8rem;transition:opacity 0.4s; }
+.sample-loading-row.hidden { opacity:0;pointer-events:none; }
+.sample-bar-wrap { flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden; }
+.sample-bar { height:100%;background:var(--accent);border-radius:2px;width:0%;transition:width 0.3s ease; }
+.sample-loading-label { font-family:var(--font-mono);font-size:0.6rem;color:var(--muted);letter-spacing:0.08em;white-space:nowrap; }
+.browser-notice { width:100%;background:rgba(180,120,40,0.08);border:1px solid rgba(180,120,40,0.3);border-radius:8px;padding:0.7rem 1rem;margin-bottom:1.2rem;display:flex;align-items:flex-start;gap:0.6rem; }
+.notice-icon { font-size:0.85rem;flex-shrink:0;margin-top:0.05rem; }
+.notice-text { font-size:0.75rem;color:#c8a060;line-height:1.55; }ap; }
+@media (max-width:520px) { .app{padding:1rem} .conductor-wrap{width:160px;height:160px} .note-name{font-size:2.4rem} .stats-row{gap:1.2rem} }
+</style>
+</head>
+<body class="theme-default">
+<div class="ambient">
+  <div class="orb orb1" id="orb1"></div>
+  <div class="orb orb2" id="orb2"></div>
+  <div class="orb orb3" id="orb3"></div>
+</div>
+<div class="app" id="mainApp">
+  <div class="topbar">
+    <div class="logo">Type<span>lody</span></div>
+    <div class="topbar-right">
+      <div class="zen-style-btn" id="zenStyleBtn" onclick="cycleZenStyle()">
+        <span class="vt-label">Zen</span><span class="vt-val" id="zenStyleLabel">WIDGET</span>
+        <div class="tooltip"><strong>Zen display style</strong><br><b>Widget</b> — floating mini-player stays visible over other windows.<br><b>Tray</b> — audio only, fully hidden. (Desktop app only)</div>
+      </div>
+      <div class="topbar-toggles-col">
+        <div class="sound-mode-wrap" id="soundModeWrap">
+          <div class="sound-mode-btn" id="soundModeBtn" onclick="toggleSoundModeDropdown()">
+            <span class="vt-label">Sound</span>
+            <span class="vt-val" id="soundModeLabel">MUSICAL</span>
+            <span class="sm-arrow">&#9660;</span>
+          </div>
+          <div class="sound-mode-dropdown" id="soundModeDropdown">
+            <div class="sm-option active" id="smOptMusical" onclick="setSoundMode('musical')">
+              <span class="sm-option-name">🎹 Musical</span>
+              <span class="sm-option-desc">Real instrument samples. Piano, strings, guitar & more.</span>
+            </div>
+            <div class="sm-option" id="smOptOscillator" onclick="setSoundMode('oscillator')">
+              <span class="sm-option-name">🔊 Oscillator</span>
+              <span class="sm-option-desc">Raw WebAudio synth voices. All 10 instruments.</span>
+            </div>
+            <div class="sm-option" id="smOptAsmr" onclick="setSoundMode('asmr')">
+              <span class="sm-option-name">🎙 ASMR</span>
+              <span class="sm-option-desc">Typing sounds + ambient layers. Mechanical keys, rain & more.</span>
+            </div>
+          </div>
+        </div>
+        <div class="variant-toggle" id="variantToggle" onclick="toggleVariant()">
+          <span class="vt-label">Mode</span><span class="vt-val" id="variantLabel">&#8734; A</span>
+          <div class="tooltip" id="variantTooltip"><strong>&#8734; Infinite &mdash; Variant A (current)</strong> &mdash; melody generated on demand, truly never repeats. Uses a Markov chain + phrase arc engine.<br><br>Click to switch to <b>Variant B</b> &mdash; a long melody (~300 notes) that loops.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sample-loading-row hidden" id="sampleLoadingRow">
+    <span class="sample-loading-label" id="sampleLoadingLabel">Loading samples…</span>
+    <div class="sample-bar-wrap"><div class="sample-bar" id="sampleBar"></div></div>
+  </div>
+  <div class="conductor-wrap">
+    <div class="ring-outer" id="ringOuter"></div>
+    <div class="conductor-ring" id="conductorRing">
+      <div class="note-name" id="noteName">&mdash;</div>
+      <div class="note-sub" id="noteSub">waiting</div>
+      <div class="sound-mode-badge musical" id="soundModeBadge">Musical</div>
+    </div>
+    <div class="ring-pulse-el" id="ringPulse"></div>
+  </div>
+  <div class="piano-roll-wrap"><canvas id="rollCanvas"></canvas></div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val" id="statKeys">0</div><div class="stat-lbl">Keystrokes</div></div>
+    <div class="stat"><div class="stat-val" id="statBPM">&mdash;</div><div class="stat-lbl">BPM</div></div>
+    <div class="stat"><div class="stat-val" id="statPhrase">&mdash;</div><div class="stat-lbl">Phrase</div></div>
+    <div class="stat"><div class="stat-val" id="statTime">0:00</div><div class="stat-lbl">Session</div></div>
+  </div>
+  <div class="selector-section" id="themeSection">
+    <div class="selector-label">Theme</div>
+    <div class="btn-row" id="themeRow">
+      <button class="pill theme-pill active" data-theme="default" onclick="setTheme('default',this)"><span class="theme-dot" style="background:#8070f0"></span>Default</button>
+      <button class="pill theme-pill" data-theme="lofi" onclick="setTheme('lofi',this)"><span class="theme-dot" style="background:#f0a070"></span>Lo-fi</button>
+      <button class="pill theme-pill" data-theme="adventure" onclick="setTheme('adventure',this)"><span class="theme-dot" style="background:#70d080"></span>Adventure</button>
+      <button class="pill theme-pill" data-theme="fantasy" onclick="setTheme('fantasy',this)"><span class="theme-dot" style="background:#c070f0"></span>Fantasy</button>
+      <button class="pill theme-pill" data-theme="scifi" onclick="setTheme('scifi',this)"><span class="theme-dot" style="background:#50d0f0"></span>Sci-Fi</button>
+      <button class="pill theme-pill" data-theme="midnight" onclick="setTheme('midnight',this)"><span class="theme-dot" style="background:#4060d0"></span>Midnight</button>
+      <button class="pill theme-pill" data-theme="tropical" onclick="setTheme('tropical',this)"><span class="theme-dot" style="background:#f0d040"></span>Tropical</button>
+      <button class="pill theme-pill" data-theme="rainy" onclick="setTheme('rainy',this)"><span class="theme-dot" style="background:#70a0c0"></span>Rainy Day</button>
+      <button class="pill theme-pill" data-theme="retro" onclick="setTheme('retro',this)"><span class="theme-dot" style="background:#f06040"></span>Retro</button>
+      <button class="pill theme-pill" data-theme="nature" onclick="setTheme('nature',this)"><span class="theme-dot" style="background:#80c060"></span>Nature</button>
+    </div>
+  </div>
+  <div class="selector-section" id="instrSection">
+    <div class="selector-label">Instrument</div>
+    <div class="btn-row" id="instrRowMusical">
+      <button class="pill active" onclick="setInstrument('piano',this,'musical')">Grand Piano</button>
+      <button class="pill" onclick="setInstrument('bells',this,'musical')">Bells</button>
+      <button class="pill" onclick="setInstrument('marimba',this,'musical')">Marimba</button>
+      <button class="pill" onclick="setInstrument('vibraphone',this,'musical')">Vibraphone</button>
+      <button class="pill" onclick="setInstrument('xylophone',this,'musical')">Xylophone</button>
+    </div>
+    <div class="btn-row" id="instrRowOscillator" style="display:none;">
+      <button class="pill active" onclick="setInstrument('piano_osc',this,'oscillator')">Piano</button>
+      <button class="pill" onclick="setInstrument('synth',this,'oscillator')">Synth</button>
+      <button class="pill" onclick="setInstrument('marimba',this,'oscillator')">Marimba</button>
+      <button class="pill" onclick="setInstrument('bell',this,'oscillator')">Bell</button>
+      <button class="pill" onclick="setInstrument('guitar_osc',this,'oscillator')">Guitar</button>
+      <button class="pill" onclick="setInstrument('flute_osc',this,'oscillator')">Flute</button>
+      <button class="pill" onclick="setInstrument('harp',this,'oscillator')">Harp</button>
+      <button class="pill" onclick="setInstrument('organ',this,'oscillator')">Organ</button>
+      <button class="pill" onclick="setInstrument('vibraphone_osc',this,'oscillator')">Vibraphone</button>
+      <button class="pill" onclick="setInstrument('chiptune',this,'oscillator')">Chiptune</button>
+    </div>
+  </div>
+  <div class="selector-section" id="moodSection">
+    <div class="selector-label">Mood</div>
+    <div class="btn-row" id="moodRow">
+      <button class="pill active" onclick="setMood('happy',this)">Happy</button>
+      <button class="pill" onclick="setMood('chill',this)">Chill</button>
+      <button class="pill" onclick="setMood('dramatic',this)">Dramatic</button>
+      <button class="pill" onclick="setMood('melancholy',this)">Melancholy</button>
+      <button class="pill" onclick="setMood('jazzy',this)">Jazzy</button>
+      <button class="pill" onclick="setMood('dreamy',this)">Dreamy</button>
+      <button class="pill" onclick="setMood('epic',this)">Epic</button>
+      <button class="pill" onclick="setMood('playful',this)">Playful</button>
+      <button class="pill" onclick="setMood('mystical',this)">Mystical</button>
+      <button class="pill" onclick="setMood('nostalgic',this)">Nostalgic</button>
+    </div>
+  </div>
+  <div class="selector-section">
+    <div class="selector-label">Color</div>
+    <div class="color-row">
+      <button class="pill active" id="btnColorEvolve" onclick="setColorMode('evolve',this)">Evolve</button>
+      <button class="pill" id="btnColorRandom" onclick="setColorMode('random',this)">Random</button>
+      <button class="pill" id="btnColorPick" onclick="setColorMode('pick',this)">Pick</button>
+      <input type="color" id="colorPicker" value="#8070f0" oninput="onColorPick(this.value)" title="Pick your color">
+    </div>
+  </div>
+  <div class="asmr-section" id="asmrMoodSection">
+    <div class="selector-label">Mood</div>
+    <div class="btn-row" id="asmrMoodRow">
+      <button class="pill active" onclick="setAsmrMood('mechanical',this)">⌨ Mechanical</button>
+      <button class="pill" onclick="setAsmrMood('typewriter',this)">🖊 Typewriter</button>
+    </div>
+  </div>
+  <div class="asmr-section" id="asmrAmbientSection">
+    <div class="selector-label">Ambient <span style="font-size:0.55rem;color:var(--muted);letter-spacing:0.06em;">(toggle any, mix freely)</span></div>
+    <div class="asmr-ambient-grid" id="asmrAmbientGrid">
+      <button class="pill" onclick="toggleAmbient('rain',this)">🌧 Rain</button>
+      <button class="pill" onclick="toggleAmbient('thunderstorm',this)">⛈ Thunderstorm</button>
+      <button class="pill" onclick="toggleAmbient('beach',this)">🌊 Beach</button>
+      <button class="pill" onclick="toggleAmbient('forest',this)">🌲 Forest</button>
+      <button class="pill" onclick="toggleAmbient('fireplace',this)">🔥 Fireplace</button>
+      <button class="pill" onclick="toggleAmbient('wind_chimes',this)">🎐 Wind Chimes</button>
+      <button class="pill" onclick="toggleAmbient('barbeque',this)">🍖 BBQ</button>
+      <button class="pill" onclick="toggleAmbient('crowds',this)">☕ Crowds</button>
+    </div>
+    <div class="asmr-vol-row">
+      <span class="asmr-vol-label">Ambient Vol</span>
+      <input type="range" class="asmr-vol-slider" id="ambientVolSlider" min="0" max="1" step="0.05" value="0.4" oninput="setAmbientVolume(this.value)">
+    </div>
+  </div>
+<div class="bottom-controls">
+    <button class="ctrl-btn" onclick="toggleZenWithTray()" id="zenBtn">&#11041; Zen Mode</button>
+    <button class="ctrl-btn" onclick="exportAudio()" id="exportBtn">&#11015; Export Audio</button>
+    <button class="ctrl-btn" onclick="shareLink()" id="shareBtn">&#128279; Share Link</button>
+    <button class="ctrl-btn" onclick="resetSession()">&#8635; New Session</button>
+    <a class="ctrl-btn download-btn" id="downloadBtn" href="https://github.com/CRaillen/Typelody/releases/download/v1.0/Typelody.exe" target="_blank" rel="noopener noreferrer">&#11015; Download App</a>
+  </div>
+  <div class="browser-notice" id="browserNotice">
+    <span class="notice-icon">&#128204;</span>
+    <span class="notice-text"><strong>Browser limitation:</strong> This tab must stay active and focused for the melody to play. Switching to Word, Notepad, or any other app will pause it. Download the free desktop app for melody that plays while you work anywhere.</span>
+  </div>
+  <div class="donation-row" id="donationRow"></div>
+</div>
+<div class="zen-pill" id="zenPill">
+  <div class="zen-wave" id="zenWave"></div>
+  <div class="zen-note-label" id="zenNote">&mdash;</div>
+  <div class="zen-phrase" id="zenPhrase">&mdash;</div>
+  <button class="zen-exit" onclick="toggleZen()">Exit Zen</button>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+// ── SOUND MODE ────────────────────────────────────────────────────────────────
+let soundMode = 'musical';
+let soundModeDropdownOpen = false;
+function toggleSoundModeDropdown() {
+  soundModeDropdownOpen = !soundModeDropdownOpen;
+  document.getElementById('soundModeBtn').classList.toggle('open', soundModeDropdownOpen);
+  document.getElementById('soundModeDropdown').classList.toggle('open', soundModeDropdownOpen);
+}
+document.addEventListener('click', e => {
+  if (!document.getElementById('soundModeWrap').contains(e.target)) {
+    soundModeDropdownOpen = false;
+    document.getElementById('soundModeBtn').classList.remove('open');
+    document.getElementById('soundModeDropdown').classList.remove('open');
+  }
+});
+function setSoundMode(mode) {
+  if (mode === soundMode) { toggleSoundModeDropdown(); return; }
+  soundMode = mode;
+  toggleSoundModeDropdown();
+  const label = document.getElementById('soundModeLabel');
+  const badge = document.getElementById('soundModeBadge');
+  const musicalRow = document.getElementById('instrRowMusical');
+  const oscillatorRow = document.getElementById('instrRowOscillator');
+  const optMusical = document.getElementById('smOptMusical');
+  const optOscillator = document.getElementById('smOptOscillator');
+  const optAsmr = document.getElementById('smOptAsmr');
+  const themeSection = document.getElementById('themeSection');
+  const moodSection = document.getElementById('moodSection');
+  const instrSection = document.getElementById('instrSection');
+  const asmrMoodSection = document.getElementById('asmrMoodSection');
+  const asmrAmbientSection = document.getElementById('asmrAmbientSection');
+  themeSection.style.display = 'none';
+  moodSection.style.display = 'none';
+  instrSection.style.display = 'none';
+  asmrMoodSection.style.display = 'none';
+  asmrAmbientSection.style.display = 'none';
+  musicalRow.style.display = 'none';
+  oscillatorRow.style.display = 'none';
+  optMusical.classList.remove('active');
+  optOscillator.classList.remove('active');
+  optAsmr.classList.remove('active');
+  if (mode === 'musical') {
+    label.textContent = 'MUSICAL';
+    badge.textContent = 'Musical';
+    badge.className = 'sound-mode-badge musical';
+    instrSection.style.display = '';
+    musicalRow.style.display = '';
+    optMusical.classList.add('active');
+    currentInstrument = 'piano';
+    musicalRow.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+    musicalRow.querySelector('.pill').classList.add('active');
+    if (!samplesLoaded['piano'] && !samplesLoading['piano']) loadSampledInstrument('piano');
+    stopAllAsmrAmbients();
+    showToast('🎹 Musical mode — real instrument samples');
+  } else if (mode === 'oscillator') {
+    label.textContent = 'OSCILLATOR';
+    badge.textContent = 'Oscillator';
+    badge.className = 'sound-mode-badge';
+    instrSection.style.display = '';
+    oscillatorRow.style.display = '';
+    themeSection.style.display = '';
+    moodSection.style.display = '';
+    optOscillator.classList.add('active');
+    currentInstrument = 'piano_osc';
+    oscillatorRow.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+    oscillatorRow.querySelector('.pill').classList.add('active');
+    stopAllAsmrAmbients();
+    showToast('🔊 Oscillator mode — raw synth voices');
+  } else if (mode === 'asmr') {
+    label.textContent = 'ASMR';
+    badge.textContent = 'ASMR';
+    badge.className = 'sound-mode-badge musical';
+    asmrMoodSection.style.display = '';
+    asmrAmbientSection.style.display = '';
+    optAsmr.classList.add('active');
+    if (!asmrKeystrokeLoaded['mechanical']) loadAsmrKeystroke('mechanical');
+    showToast('🎙 ASMR mode — type to hear it');
+  }
+}
+// ── AUDIO CONTEXT ─────────────────────────────────────────────────────────────
+let audioCtx = null, compressor = null, mediaRecorder = null;
+let recordedChunks = [], isRecording = false, recDest = null;
+function getCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    compressor = audioCtx.createDynamicsCompressor();
+    compressor.threshold.value = -18; compressor.knee.value = 10;
+    compressor.ratio.value = 4; compressor.attack.value = 0.003; compressor.release.value = 0.15;
+    compressor.connect(audioCtx.destination);
+    recDest = audioCtx.createMediaStreamDestination();
+    compressor.connect(recDest);
+  }
+  return audioCtx;
+}
+// ── MUSICAL INSTRUMENT DEFINITIONS ───────────────────────────────────────────
+const MUSICAL_INSTRUMENTS = {
+  piano: {
+    base: './salamander/piano/',
+    noteMap: {
+      21:'A0', 24:'C1', 27:'Ds1', 30:'Fs1', 33:'A1',
+      36:'C2', 39:'Ds2', 42:'Fs2', 45:'A2',
+      48:'C3', 51:'Ds3', 54:'Fs3', 57:'A3',
+      60:'C4', 63:'Ds4', 66:'Fs4', 69:'A4',
+      72:'C5', 75:'Ds5', 78:'Fs5', 81:'A5',
+      84:'C6', 87:'Ds6', 90:'Fs6', 93:'A6',
+      96:'C7', 99:'Ds7', 102:'Fs7', 105:'A7', 108:'C8',
+    },
+    attack: 0.004, release: 0.18, gainBase: 0.9,
+  },
+  bells: {
+    base: './salamander/bells/',
+    noteMap: {
+      60:'C5', 62:'D5', 63:'Db5', 64:'E5',
+      65:'F5', 66:'Gb5', 67:'G5', 68:'Ab5', 69:'A5', 70:'Bb5', 71:'B5',
+      72:'C6', 74:'D6', 75:'Db6', 76:'E6',
+      77:'F6', 78:'Gb6', 79:'G6', 80:'Ab6', 81:'A6', 82:'Bb6', 83:'B6',
+      84:'C7', 86:'D7', 87:'Db7', 88:'E7',
+      89:'F7', 90:'Gb7', 91:'G7', 92:'Ab7', 93:'A7', 94:'Bb7', 95:'B7', 96:'C8',
+    },
+    prefix: 'bells.plastic.ff.', suffix: '.stereo',
+    attack: 0.001, release: 0.6, gainBase: 0.85,
+  },
+  marimba: {
+    base: './salamander/marimba/',
+    noteMap: {
+      36:'C2', 37:'Db2', 38:'D2', 39:'Eb2', 40:'E2', 41:'F2', 42:'Gb2', 43:'G2', 44:'Ab2', 45:'A2', 46:'Bb2', 47:'B2',
+      48:'C3', 49:'Db3', 50:'D3', 51:'Eb3', 52:'E3', 53:'F3', 54:'Gb3', 55:'G3', 56:'Ab3', 57:'A3', 58:'Bb3', 59:'B3',
+      60:'C4', 61:'Db4', 62:'D4', 63:'Eb4', 64:'E4', 65:'F4', 66:'Gb4', 67:'G4', 68:'Ab4', 69:'A4', 70:'Bb4', 71:'B4',
+      72:'C5', 73:'Db5', 74:'D5', 75:'Eb5', 76:'E5', 77:'F5', 78:'Gb5', 79:'G5', 80:'Ab5', 81:'A5', 82:'Bb5', 83:'B5',
+      84:'C6', 85:'Db6', 86:'D6', 87:'Eb6', 88:'E6', 89:'F6', 90:'Gb6', 91:'G6', 92:'Ab6', 93:'A6', 94:'Bb6', 95:'B6', 96:'C7',
+    },
+    prefix: 'Marimba.yarn.ff.', suffix: '.stereo',
+    attack: 0.001, release: 0.25, gainBase: 0.9,
+  },
+  vibraphone: {
+    base: './salamander/vibraphone/',
+    noteMap: {
+      48:'C3', 49:'Db3', 50:'D3', 51:'Eb3', 52:'E3', 53:'F3', 54:'Gb3', 55:'G3', 56:'Ab3', 57:'A3', 58:'Bb3', 59:'B3',
+      60:'C4', 61:'Db4', 62:'D4', 63:'Eb4', 64:'E4', 65:'F4', 66:'Gb4', 67:'G4', 68:'Ab4', 69:'A4', 70:'Bb4', 71:'B4',
+      72:'C5', 73:'Db5', 74:'D5', 75:'Eb5', 76:'E5', 77:'F5', 78:'Gb5', 79:'G5', 80:'Ab5', 81:'A5', 82:'Bb5', 83:'B5',
+      84:'C6', 85:'Db6', 86:'D6', 87:'Eb6', 88:'E6', 89:'F6',
+    },
+    prefix: 'Vibraphone.sustain.ff.', suffix: '.stereo',
+    attack: 0.001, release: 0.7, gainBase: 0.88,
+  },
+  xylophone: {
+    base: './salamander/xylophone/',
+    noteMap: {
+      65:'F4', 66:'Gb4', 67:'G4', 68:'Ab4', 69:'A4', 70:'Bb4', 71:'B4',
+      72:'C5', 73:'Db5', 74:'D5', 75:'Eb5', 76:'E5', 77:'F5', 78:'Gb5', 79:'G5', 80:'Ab5', 81:'A5', 82:'Bb5', 83:'B5',
+      84:'C6', 85:'Db6', 86:'D6', 87:'Eb6', 88:'E6', 89:'F6', 90:'Gb6', 91:'G6', 92:'Ab6', 93:'A6', 94:'Bb6', 95:'B6',
+      96:'C7', 97:'Db7', 98:'D7', 99:'Eb7', 100:'E7', 101:'F7', 102:'Gb7', 103:'G7', 104:'Ab7', 105:'A7', 106:'Bb7', 107:'B7', 108:'C8',
+    },
+    prefix: 'Xylophone.rosewood.ff.', suffix: '.stereo',
+    attack: 0.001, release: 0.2, gainBase: 0.88,
+  },
+};
+const sampleBuffers = {}, samplesLoaded = {}, samplesLoading = {};
+for (const key of Object.keys(MUSICAL_INSTRUMENTS)) {
+  sampleBuffers[key] = {}; samplesLoaded[key] = false; samplesLoading[key] = false;
+}
+function freqToMidi(freq) { return Math.round(12 * Math.log2(freq / 440) + 69); }
+function getNearestSampleKey(instKey, targetMidi) {
+  const keys = Object.keys(MUSICAL_INSTRUMENTS[instKey].noteMap).map(Number).sort((a,b)=>a-b);
+  let nearest = keys[0], minDist = Math.abs(targetMidi - nearest);
+  for (const k of keys) { const d = Math.abs(targetMidi - k); if (d < minDist) { minDist = d; nearest = k; } }
+  return { midiKey: nearest, detuneSemitones: targetMidi - nearest };
+}
+function showSampleProgress(label, pct) {
+  const row = document.getElementById('sampleLoadingRow');
+  const bar = document.getElementById('sampleBar');
+  row.classList.remove('hidden');
+  document.getElementById('sampleLoadingLabel').textContent = label;
+  bar.style.width = (pct * 100).toFixed(0) + '%';
+  if (pct >= 1) setTimeout(() => row.classList.add('hidden'), 800);
+}
+function loadSampledInstrument(instKey) {
+  if (samplesLoading[instKey] || samplesLoaded[instKey]) return;
+  samplesLoading[instKey] = true;
+  const cfg = MUSICAL_INSTRUMENTS[instKey];
+  const entries = Object.entries(cfg.noteMap);
+  let loaded = 0, failed = 0;
+  const total = entries.length;
+  const instrLabels = { piano:'Grand Piano', bells:'Bells', marimba:'Marimba', vibraphone:'Vibraphone', xylophone:'Xylophone' };
+  const lbl = instrLabels[instKey] || instKey;
+  showSampleProgress('Loading ' + lbl + '…', 0);
+  entries.forEach(([midi, name]) => {
+    fetch(cfg.base + (cfg.prefix||'') + name + (cfg.suffix||'') + '.mp3')
+      .then(r => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })
+      .then(ab => getCtx().decodeAudioData(ab))
+      .then(buffer => {
+        sampleBuffers[instKey][parseInt(midi)] = buffer; loaded++;
+        showSampleProgress('Loading ' + lbl + '… (' + loaded + '/' + total + ')', loaded / total);
+        if (loaded + failed === total) onInstrumentLoaded(instKey, lbl);
+      })
+      .catch(() => { failed++; showSampleProgress('Loading ' + lbl + '…', (loaded + failed) / total); if (loaded + failed === total) onInstrumentLoaded(instKey, lbl); });
+  });
+}
+function onInstrumentLoaded(instKey, label) {
+  samplesLoaded[instKey] = true; samplesLoading[instKey] = false;
+  const loaded = Object.keys(sampleBuffers[instKey]).length;
+  if (loaded > 0) { showSampleProgress(label + ' ready!', 1); if (soundMode === 'musical' && currentInstrument === instKey) showToast('🎵 ' + label + ' loaded — type to hear it!'); }
+  else showToast('⚠ Could not load ' + label + ' samples — using synth fallback');
+}
+// ── SAMPLED NOTE PLAYBACK ─────────────────────────────────────────────────────
+function playSampledNote(instKey, freq, dur, intensityGain) {
+  const ctx = getCtx();
+  const cfg = MUSICAL_INSTRUMENTS[instKey];
+  if (!samplesLoaded[instKey]) { loadSampledInstrument(instKey); playOscillatorNote(ctx, freq, dur, intensityGain * 0.4); return; }
+  const targetMidi = freqToMidi(freq);
+  const { midiKey, detuneSemitones } = getNearestSampleKey(instKey, targetMidi);
+  const buffer = sampleBuffers[instKey][midiKey];
+  if (!buffer) { playOscillatorNote(ctx, freq, dur, intensityGain * 0.5); return; }
+  const src = ctx.createBufferSource();
+  const gainNode = ctx.createGain();
+  src.buffer = buffer;
+  src.playbackRate.value = Math.pow(2, Math.max(-10, Math.min(10, detuneSemitones)) / 12);
+  src.connect(gainNode);
+  gainNode.connect(compressor);
+  const t = ctx.currentTime;
+  const g = intensityGain * (cfg.gainBase || 1.0);
+  gainNode.gain.setValueAtTime(0, t);
+  gainNode.gain.linearRampToValueAtTime(g, t + cfg.attack);
+  gainNode.gain.setValueAtTime(g, t + Math.max(dur - cfg.release, cfg.attack + 0.01));
+  gainNode.gain.linearRampToValueAtTime(0, t + dur + cfg.release * 0.5);
+  src.start(t); src.stop(t + dur + cfg.release * 0.6);
+  src.onended = () => { try { src.disconnect(); gainNode.disconnect(); } catch(e) {} };
+}
+// ── OSCILLATOR INSTRUMENT CONFIGS ─────────────────────────────────────────────
+const INSTRUMENTS_OSC = {
+  piano_osc:      { type:'triangle', attack:0.005, decay:0.28, sustain:0.12, release:0.9,  gain:0.28 },
+  synth:          { type:'sawtooth', attack:0.01,  decay:0.12, sustain:0.35, release:0.45, gain:0.20, detune:6 },
+  marimba:        { type:'sine',     attack:0.001, decay:0.07, sustain:0.03, release:0.35, gain:0.34 },
+  bell:           { type:'sine',     attack:0.001, decay:0.55, sustain:0.09, release:1.2,  gain:0.24 },
+  guitar_osc:     { type:'sawtooth', attack:0.002, decay:0.18, sustain:0.08, release:0.55, gain:0.24, detune:-3 },
+  flute_osc:      { type:'sine',     attack:0.04,  decay:0.1,  sustain:0.45, release:0.4,  gain:0.26 },
+  harp:           { type:'triangle', attack:0.001, decay:0.35, sustain:0.06, release:0.85, gain:0.26 },
+  organ:          { type:'square',   attack:0.01,  decay:0.05, sustain:0.70, release:0.15, gain:0.16 },
+  vibraphone_osc: { type:'sine',     attack:0.001, decay:0.40, sustain:0.15, release:1.0,  gain:0.28 },
+  chiptune:       { type:'square',   attack:0.001, decay:0.05, sustain:0.20, release:0.18, gain:0.18 },
+};
+function playNote(freq, dur) {
+  const ctx = getCtx();
+  if (soundMode === 'musical') {
+    playSampledNote(currentInstrument in MUSICAL_INSTRUMENTS ? currentInstrument : 'piano', freq, dur, 0.15 + typingIntensity * 0.33);
+    return;
+  }
+  const oscInst = currentInstrument in INSTRUMENTS_OSC ? currentInstrument : 'piano_osc';
+  const cfg = INSTRUMENTS_OSC[oscInst];
+  const osc = ctx.createOscillator(), gain = ctx.createGain(), filt = ctx.createBiquadFilter();
+  filt.type = 'lowpass'; filt.frequency.value = 5000;
+  osc.type = cfg.type; osc.frequency.value = freq;
+  if (cfg.detune) osc.detune.value = cfg.detune;
+  osc.connect(filt); filt.connect(gain); gain.connect(compressor);
+  const t = ctx.currentTime;
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(cfg.gain, t + cfg.attack);
+  gain.gain.linearRampToValueAtTime(cfg.sustain * cfg.gain, t + cfg.attack + cfg.decay);
+  gain.gain.setValueAtTime(cfg.sustain * cfg.gain, t + dur - cfg.release);
+  gain.gain.linearRampToValueAtTime(0, t + dur);
+  osc.start(t); osc.stop(t + dur);
+  osc.onended = () => { try { osc.disconnect(); filt.disconnect(); gain.disconnect(); } catch(e) {} };
+}
+function playOscillatorNote(ctx, freq, dur, gainOverride) {
+  const cfg = INSTRUMENTS_OSC['piano_osc'];
+  const osc = ctx.createOscillator(), gain = ctx.createGain(), filt = ctx.createBiquadFilter();
+  filt.type = 'lowpass'; filt.frequency.value = 5000;
+  osc.type = cfg.type; osc.frequency.value = freq;
+  osc.connect(filt); filt.connect(gain); gain.connect(compressor);
+  const t = ctx.currentTime, g = gainOverride !== null ? gainOverride : cfg.gain;
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(g, t + cfg.attack);
+  gain.gain.linearRampToValueAtTime(cfg.sustain * g, t + cfg.attack + cfg.decay);
+  gain.gain.setValueAtTime(cfg.sustain * g, t + dur - cfg.release);
+  gain.gain.linearRampToValueAtTime(0, t + dur);
+  osc.start(t); osc.stop(t + dur);
+  osc.onended = () => { try { osc.disconnect(); filt.disconnect(); gain.disconnect(); } catch(e) {} };
+}
+function freqOf(semitone) { return ROOT * Math.pow(2, semitone / 12); }
+function noteNameOf(freq) { const s = Math.round(12 * Math.log2(freq / ROOT)); return NOTE_NAMES[((s%12)+12)%12]; }
+// ── MOOD / SCALE DATA ─────────────────────────────────────────────────────────
+const MOOD_FEEL = {
+  happy:{durMult:1.0,octaveBias:0,initEntropy:0.0}, chill:{durMult:1.4,octaveBias:0,initEntropy:0.0},
+  dramatic:{durMult:1.2,octaveBias:1,initEntropy:0.2}, melancholy:{durMult:1.5,octaveBias:0,initEntropy:0.0},
+  jazzy:{durMult:0.85,octaveBias:0,initEntropy:0.4}, dreamy:{durMult:1.6,octaveBias:1,initEntropy:0.1},
+  epic:{durMult:1.3,octaveBias:1,initEntropy:0.3}, playful:{durMult:0.75,octaveBias:0,initEntropy:0.1},
+  mystical:{durMult:1.4,octaveBias:1,initEntropy:0.5}, nostalgic:{durMult:1.2,octaveBias:0,initEntropy:0.0},
+};
+const SCALES = {
+  happy:[0,2,4,7,9], chill:[0,2,3,5,7,10], dramatic:[0,2,3,5,7,8,11], melancholy:[0,2,3,5,7,8,10],
+  jazzy:[0,2,3,5,6,9,10], dreamy:[0,2,4,6,7,9,11], epic:[0,2,4,5,7,9,10], playful:[0,2,4,6,8,10],
+  mystical:[0,3,5,7,10], nostalgic:[0,2,4,5,7,9,11],
+  lofi_scale:[0,3,5,7,10,12], adventure_scale:[0,2,4,5,7,9,11], fantasy_scale:[0,1,4,5,7,8,11],
+  scifi_scale:[0,1,5,7,8,11], midnight_scale:[0,2,3,5,7,8,10], tropical_scale:[0,2,4,7,9],
+  rainy_scale:[0,2,3,5,7,10], retro_scale:[0,2,4,5,7,9], nature_scale:[0,2,4,7,9,12],
+};
+const THEME_PRESETS = {
+  default:{mood:'happy',instrument:'piano',accent:'#8070f0',scaleKey:'happy'},
+  lofi:{mood:'chill',instrument:'piano',accent:'#f0a070',scaleKey:'lofi_scale'},
+  adventure:{mood:'happy',instrument:'marimba',accent:'#70d080',scaleKey:'adventure_scale'},
+  fantasy:{mood:'dramatic',instrument:'bells',accent:'#c070f0',scaleKey:'fantasy_scale'},
+  scifi:{mood:'melancholy',instrument:'piano',accent:'#50d0f0',scaleKey:'scifi_scale'},
+  midnight:{mood:'melancholy',instrument:'piano',accent:'#4060d0',scaleKey:'midnight_scale'},
+  tropical:{mood:'happy',instrument:'vibraphone',accent:'#f0d040',scaleKey:'tropical_scale'},
+  rainy:{mood:'chill',instrument:'piano',accent:'#70a0c0',scaleKey:'rainy_scale'},
+  retro:{mood:'playful',instrument:'chiptune',accent:'#f06040',scaleKey:'retro_scale'},
+  nature:{mood:'mystical',instrument:'xylophone',accent:'#80c060',scaleKey:'nature_scale'},
+};
+const THEME_PRESETS_OSC = {
+  default:'piano_osc', lofi:'piano_osc', adventure:'guitar_osc', fantasy:'bell',
+  scifi:'synth', midnight:'piano_osc', tropical:'marimba', rainy:'piano_osc',
+  retro:'chiptune', nature:'bell',
+};
+const STANDARD_MOODS = ['happy','chill','dramatic','melancholy','jazzy','dreamy','epic','playful','mystical','nostalgic'];
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const ROOT = 261.63;
+let currentInstrument = 'piano', currentMood = 'happy', currentScaleKey = 'happy', currentTheme = 'default';
+// ── MELODY ENGINES ────────────────────────────────────────────────────────────
+let useVariantB = true;
+const LOOP_LEN = 300; let loopSeq = [], loopHead = 0;
+function generateLoop() {
+  const scale = SCALES[currentScaleKey], len = scale.length;
+  loopSeq = []; let lastD=0, lastO=1, pt=0;
+  for (let i=0;i<LOOP_LEN;i++) {
+    const pp=i%8; if(pp===0) pt=Math.floor(Math.random()*4);
+    let d=lastD, o=lastO, dur=0.26;
+    if(pt===0) d=Math.min(lastD+1+Math.floor(Math.random()*2),len-1);
+    else if(pt===1){d=len-1-Math.floor(Math.random()*2);o=Math.random()>0.7?2:1;}
+    else if(pt===2) d=Math.max(lastD-1-Math.floor(Math.random()*2),0);
+    else{d=Math.floor(Math.random()*2);dur=0.4;o=1;}
+    if(d===lastD&&o===lastO) d=(d+1)%len;
+    if(Math.random()>0.75) dur*=0.5; if(Math.random()>0.88) dur*=2;
+    loopSeq.push({d,o,dur}); lastD=d; lastO=o;
+  }
+  loopHead=0;
+}
+function nextNoteLoopA() {
+  if(!loopSeq.length) generateLoop();
+  const{d,o,dur}=loopSeq[loopHead]; loopHead=(loopHead+1)%LOOP_LEN;
+  const scale=SCALES[currentScaleKey], semi=scale[d%scale.length]+o*12;
+  return{freq:freqOf(semi),dur,degree:d,octave:o,phrase:'Loop'};
+}
+let mrkLastD=0,mrkLastO=1,mrkPhrasePos=0,mrkPhraseNum=0,mrkPhraseType=0,mrkEntropy=0,mrkNoteCount=0;
+const PHRASE_NAMES=['Rising','Peak','Falling','Resolving'];
+function markovPick(cur,len,dir) {
+  const w=new Array(len).fill(0);
+  for(let i=0;i<len;i++){const diff=i-cur;if(dir>0){w[i]=diff===1?55:diff===2?28:diff===0?6:diff>0?12:2;}else if(dir<0){w[i]=diff===-1?55:diff===-2?28:diff===0?6:diff<0?12:2;}else{w[i]=Math.abs(diff)===1?45:diff===0?20:Math.abs(diff)===2?14:3;}w[i]+=mrkEntropy*Math.random()*12;}
+  const tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
+  for(let i=0;i<len;i++){r-=w[i];if(r<=0)return i;}return 0;
+}
+function nextNoteInfiniteMusical() {
+  const scale=SCALES[currentScaleKey],len=scale.length,dirMap=[1,0,-1,-1],dir=dirMap[mrkPhraseType];
+  let d=markovPick(mrkLastD,len,dir),o=mrkLastO;
+  if(mrkPhraseType===1&&Math.random()>0.6)o=2; if(mrkPhraseType>=2)o=1;
+  if(mrkPhraseType===3&&mrkPhrasePos>=6){d=Math.random()>0.7?0:1;o=1;}
+  const feel=MOOD_FEEL[currentMood]||MOOD_FEEL.happy;
+  let dur=0.27*feel.durMult;
+  if(Math.random()>0.92)dur*=0.5; if(Math.random()>0.96)dur*=1.35;
+  if(mrkPhraseType===3)dur*=1.2; if(feel.octaveBias&&Math.random()>0.65)o=2;
+  if(typingIntensity>0.65){o=2;}
+  else if(typingIntensity<0.25){o=1;}
+  const arcEntropy=typingIntensity*0.8;
+  mrkEntropy=Math.min(mrkEntropy+0.14,1.0+arcEntropy);
+  mrkPhrasePos++;
+  if(mrkPhrasePos>=8){mrkPhrasePos=0;mrkPhraseNum++;const next=[1,Math.random()>0.5?2:0,Math.random()>0.6?3:0,0];mrkPhraseType=next[mrkPhraseType];if(mrkPhraseNum%14===0)mrkEntropy=0.08+arcEntropy*0.5;}
+  mrkLastD=d;mrkLastO=o;mrkNoteCount++;
+  const semi=scale[d%len]+o*12;
+  return{freq:freqOf(semi),dur,degree:d,octave:o,phrase:PHRASE_NAMES[mrkPhraseType]};
+}
+function nextNoteInfiniteOscillator() {
+  const scale=SCALES[currentScaleKey],len=scale.length,dirMap=[1,0,-1,-1],dir=dirMap[mrkPhraseType];
+  let d=markovPick(mrkLastD,len,dir),o=mrkLastO;
+  if(mrkPhraseType===1&&Math.random()>0.6)o=2; if(mrkPhraseType>=2)o=1;
+  if(mrkPhraseType===3&&mrkPhrasePos>=6){d=Math.random()>0.5?0:1;o=1;}
+  const feel=MOOD_FEEL[currentMood]||MOOD_FEEL.happy;
+  let dur=0.27*feel.durMult;
+  if(Math.random()>0.92)dur*=0.5; if(Math.random()>0.96)dur*=1.35;
+  if(mrkPhraseType===3)dur*=1.2; if(feel.octaveBias&&Math.random()>0.65)o=2;
+  mrkPhrasePos++;
+  if(mrkPhrasePos>=8){mrkPhrasePos=0;mrkPhraseNum++;const next=[1,Math.random()>0.5?2:0,Math.random()>0.6?3:0,0];mrkPhraseType=next[mrkPhraseType];mrkEntropy=Math.min(mrkEntropy+0.14,1.3);if(mrkPhraseNum%14===0)mrkEntropy=0.08;}
+  mrkLastD=d;mrkLastO=o;mrkNoteCount++;
+  const semi=scale[d%len]+o*12;
+  return{freq:freqOf(semi),dur,degree:d,octave:o,phrase:PHRASE_NAMES[mrkPhraseType]};
+}
+function nextNoteInfinite() { return soundMode==='musical'?nextNoteInfiniteMusical():nextNoteInfiniteOscillator(); }
+// ── COLOR SYSTEM ──────────────────────────────────────────────────────────────
+let colorMode='evolve', evolveHue=260, keystrokeCount=0, pickedColor='#8070f0';
+const RANDOM_COLORS=['#f07080','#f0a070','#f0d070','#70f0a0','#70d0f0','#7070f0','#c070f0','#f070c0'];
+function getAccentColor(){
+  if(colorMode==='pick') return pickedColor;
+  if(colorMode==='random') return RANDOM_COLORS[Math.floor(Math.random()*RANDOM_COLORS.length)];
+  evolveHue=(260+keystrokeCount*0.8)%360;
+  return hslToHex(evolveHue,Math.min(70+keystrokeCount*0.05,95),Math.min(55+keystrokeCount*0.02,72));
+}
+function hslToHex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(Math.min(k-3,9-k,1),-1)};return'#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');}
+function applyAccent(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);document.body.style.setProperty('--accent',hex);document.body.style.setProperty('--accent-rgb',`${r},${g},${b}`);document.body.style.setProperty('--accent-dim',`rgba(${r},${g},${b},0.12)`);document.body.style.setProperty('--accent-glow',`rgba(${r},${g},${b},0.25)`);}
+// ── PIANO ROLL — HARD CAPPED, RAF IDLES WHEN EMPTY ───────────────────────────
+const ROLL_MAX_NOTES = 60;
+const rollCanvas = document.getElementById('rollCanvas');
+const rctx = rollCanvas.getContext('2d');
+let rollNotes = [];
+let rafActive = false;
+function initCanvas() {
+  const rect = rollCanvas.getBoundingClientRect();
+  rollCanvas.width = rect.width * (window.devicePixelRatio || 1);
+  rollCanvas.height = rect.height * (window.devicePixelRatio || 1);
+  rctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+}
+function addRollNote(degree, dur, color) {
+  const W = rollCanvas.getBoundingClientRect().width;
+  const H = rollCanvas.getBoundingClientRect().height;
+  const lanes = SCALES[currentScaleKey].length * 2 + 1;
+  const y = H - ((degree / lanes) * H) - 5;
+  // Hard cap — drop oldest if full
+  if (rollNotes.length >= ROLL_MAX_NOTES) rollNotes.shift();
+  rollNotes.push({ x: W, y, w: Math.max(8, dur * 90), color, op: 1 });
+  if (!rafActive) { rafActive = true; requestAnimationFrame(renderRoll); }
+}
+function renderRoll() {
+  const W = rollCanvas.getBoundingClientRect().width;
+  const H = rollCanvas.getBoundingClientRect().height;
+  rctx.clearRect(0, 0, W, H);
+  // Grid lines
+  rctx.strokeStyle = 'rgba(255,255,255,0.03)'; rctx.lineWidth = 1;
+  for (let i = 0; i < 6; i++) { const y = (i/6)*H; rctx.beginPath(); rctx.moveTo(0,y); rctx.lineTo(W,y); rctx.stroke(); }
+  // Move and fade notes
+  rollNotes.forEach(n => { n.x -= 2.2; n.op = Math.max(0, n.op - 0.006); });
+  rollNotes = rollNotes.filter(n => n.x + n.w > 0 && n.op > 0);
+  rollNotes.forEach(n => {
+    rctx.globalAlpha = n.op;
+    rctx.fillStyle = n.color;
+    rctx.beginPath(); rctx.roundRect(n.x, n.y, n.w, 5, 2); rctx.fill();
+  });
+  rctx.globalAlpha = 1;
+  // Only keep RAF loop alive if there are notes to animate
+  if (rollNotes.length > 0) { requestAnimationFrame(renderRoll); }
+  else { rafActive = false; }
+}
+// ── ZEN WAVE ──────────────────────────────────────────────────────────────────
+const zenWaveEl = document.getElementById('zenWave');
+for (let i = 0; i < 10; i++) { const b = document.createElement('div'); b.className = 'zen-wave-bar'; zenWaveEl.appendChild(b); }
+function animateZenWave() { zenWaveEl.querySelectorAll('.zen-wave-bar').forEach(b => { b.style.height = (2 + Math.random() * 15) + 'px'; }); }
+// ── INPUT & INTENSITY ─────────────────────────────────────────────────────────
+let lastKeyTime = 0, timings = [], sessionStart = Date.now();
+let typingIntensity = 0;
+const FAST_MS = 120, SLOW_MS = 600, DECAY_RATE = 0.015;
+function updateIntensity(gapMs) {
+  const raw = gapMs ? 1.0 - Math.min(Math.max(gapMs - FAST_MS, 0) / (SLOW_MS - FAST_MS), 1.0) : 0;
+  typingIntensity = typingIntensity + (raw - typingIntensity) * 0.55;
+  typingIntensity = Math.max(0, Math.min(1, typingIntensity));
+}
+setInterval(() => {
+  if (Date.now() - lastKeyTime > 300) typingIntensity = Math.max(0, typingIntensity - DECAY_RATE);
+}, 80);
+// ── ORB PULSE — CSS CLASS BASED, NO PER-KEYSTROKE SETTIMEOUT ─────────────────
+let orbPulseTimeout = null;
+let ringOuterTimeout = null;
+function pulseOrbs() {
+  document.getElementById('orb1').classList.add('pulse');
+  document.getElementById('orb2').classList.add('pulse');
+  document.getElementById('orb3').classList.add('pulse');
+  clearTimeout(orbPulseTimeout);
+  orbPulseTimeout = setTimeout(() => {
+    document.getElementById('orb1').classList.remove('pulse');
+    document.getElementById('orb2').classList.remove('pulse');
+    document.getElementById('orb3').classList.remove('pulse');
+  }, 500);
+}
+// ── KEYSTROKE HANDLER ─────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (window.electronAPI) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key.startsWith('F') && e.key.length <= 3) return;
+  if (['Tab','Escape','Enter','CapsLock'].includes(e.key)) return;
+  e.preventDefault();
+  handleKeystroke();
+});
+if (window.electronAPI) {
+  window.electronAPI.onGlobalKeydown(() => handleKeystroke());
+}
+function handleKeystroke() {
+  getCtx();
+  const now = performance.now();
+  if (lastKeyTime > 0) {
+    const gap = now - lastKeyTime;
+    if (gap < 2200) { timings.push(gap); if (timings.length > 10) timings.shift(); }
+    updateIntensity(gap);
+  }
+  lastKeyTime = now;
+  keystrokeCount++;
+  const { freq, dur, degree, phrase } = getNextNote();
+  logNoteForShare(degree);
+  if (soundMode === 'asmr') {
+    playAsmrKeystroke();
+    const color = getAccentColor(); if (colorMode !== 'pick') applyAccent(color);
+    updateUI('♪', 0, 0.1, 'ASMR', color);
+    return;
+  }
+  playNote(freq, dur);
+  const color = getAccentColor(); if (colorMode !== 'pick') applyAccent(color);
+  updateUI(noteNameOf(freq), degree, dur, phrase, color);
+}
+// ── UI UPDATE — NO DOM PARTICLE CREATION ─────────────────────────────────────
+function updateUI(name, degree, dur, phrase, color) {
+  document.getElementById('noteName').textContent = name;
+  document.getElementById('noteSub').textContent = phrase.toLowerCase();
+  const ring = document.getElementById('conductorRing'); ring.classList.add('active');
+  const pulse = document.getElementById('ringPulse'); pulse.classList.remove('fire'); void pulse.offsetWidth; pulse.classList.add('fire');
+  document.getElementById('ringOuter').classList.add('active');
+  clearTimeout(ringOuterTimeout);
+  ringOuterTimeout = setTimeout(() => document.getElementById('ringOuter').classList.remove('active'), 500);
+  addRollNote(degree, dur, color);
+  document.getElementById('statKeys').textContent = keystrokeCount;
+  document.getElementById('statPhrase').textContent = phrase;
+  if (timings.length >= 2) {
+    const avg = timings.reduce((a, b) => a + b, 0) / timings.length;
+    document.getElementById('statBPM').textContent = Math.min(Math.round(60000 / avg), 300);
+  }
+  document.getElementById('zenNote').textContent = name;
+  document.getElementById('zenPhrase').textContent = phrase;
+  animateZenWave();
+  pulseOrbs();
+}
+setInterval(() => {
+  const e = Math.floor((Date.now() - sessionStart) / 1000);
+  document.getElementById('statTime').textContent = Math.floor(e/60) + ':' + String(e%60).padStart(2,'0');
+}, 1000);
+// ── CONTROLS ──────────────────────────────────────────────────────────────────
+function resetMarkov(){mrkLastD=0;mrkLastO=1;mrkPhrasePos=0;mrkPhraseNum=0;mrkPhraseType=0;mrkEntropy=0;mrkNoteCount=0;}
+function setTheme(theme, btn) {
+  document.body.className = 'theme-' + theme;
+  document.querySelectorAll('#themeRow .pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentTheme = theme;
+  const preset = THEME_PRESETS[theme];
+  currentScaleKey = preset.scaleKey;
+  pickedColor = preset.accent;
+  applyAccent(preset.accent);
+  const moodBtn = document.querySelector('#moodRow .pill[onclick*="' + preset.mood + '"]');
+  setMood(preset.mood, moodBtn, false);
+  if (soundMode === 'musical') {
+    const instName = preset.instrument in MUSICAL_INSTRUMENTS ? preset.instrument : 'piano';
+    const instrBtn = document.querySelector('#instrRowMusical .pill[onclick*="' + instName + '"]');
+    if (instrBtn) setInstrument(instName, instrBtn, 'musical');
+  } else {
+    const oscInst = THEME_PRESETS_OSC[theme] || 'piano_osc';
+    const allBtns = document.querySelectorAll('#instrRowOscillator .pill');
+    let matched = null;
+    allBtns.forEach(b => { if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + oscInst + "'")) matched = b; });
+    if (matched) setInstrument(oscInst, matched, 'oscillator');
+    else currentInstrument = oscInst;
+  }
+  currentScaleKey = preset.scaleKey;
+  resetMarkov();
+  const feel = MOOD_FEEL[preset.mood] || MOOD_FEEL.happy;
+  mrkEntropy = feel.initEntropy;
+  generateLoop();
+}
+function setInstrument(inst, btn, mode) {
+  currentInstrument = inst;
+  const rowId = (mode || soundMode) === 'musical' ? 'instrRowMusical' : 'instrRowOscillator';
+  document.querySelectorAll('#' + rowId + ' .pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if ((mode || soundMode) === 'musical' && inst in MUSICAL_INSTRUMENTS) {
+    if (!samplesLoaded[inst] && !samplesLoading[inst]) loadSampledInstrument(inst);
+  }
+}
+function setMood(mood, btn, explicit=true) {
+  currentMood = mood;
+  const themePreset = THEME_PRESETS[currentTheme], themeUsesExclusiveScale = themePreset && !STANDARD_MOODS.includes(themePreset.scaleKey);
+  if (explicit || !themeUsesExclusiveScale) currentScaleKey = mood;
+  resetMarkov(); const feel = MOOD_FEEL[mood] || MOOD_FEEL.happy; mrkEntropy = feel.initEntropy;
+  document.querySelectorAll('#moodRow .pill').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active');
+  generateLoop();
+}
+function setColorMode(mode, btn) { colorMode = mode; document.querySelectorAll('.color-row .pill').forEach(b => b.classList.remove('active')); btn.classList.add('active'); if (mode === 'pick') document.getElementById('colorPicker').click(); }
+function onColorPick(hex) { pickedColor = hex; colorMode = 'pick'; applyAccent(hex); document.querySelectorAll('.color-row .pill').forEach(b => b.classList.remove('active')); document.getElementById('btnColorPick').classList.add('active'); }
+function toggleVariant() {
+  useVariantB = !useVariantB;
+  const lbl = document.getElementById('variantLabel'), tip = document.getElementById('variantTooltip');
+  if (useVariantB) { lbl.textContent = '\u221e A'; tip.innerHTML = '<strong>\u221e Infinite \u2014 Variant A (current)</strong> \u2014 melody generated on demand, truly never repeats.<br><br>Click to switch to <b>Variant B</b> \u2014 a long melody (~300 notes) that loops.'; resetMarkov(); const feel = MOOD_FEEL[currentMood] || MOOD_FEEL.happy; mrkEntropy = feel.initEntropy; }
+  else { lbl.textContent = '\u21ba B'; tip.innerHTML = '<strong>\u21ba Loop \u2014 Variant B (current)</strong> \u2014 a long melody (~300 notes) that loops.<br><br>Click to switch to <b>Variant A</b> \u2014 truly never repeats.'; generateLoop(); }
+}
+let zenMode = false;
+function toggleZen() { zenMode = !zenMode; document.body.classList.toggle('zen-mode', zenMode); document.getElementById('zenBtn').classList.toggle('zen-active', zenMode); }
+let zenStyleIndex = 0; const zenStyles = ['WIDGET','TRAY'];
+function cycleZenStyle() {
+  zenStyleIndex = (zenStyleIndex + 1) % zenStyles.length;
+  document.getElementById('zenStyleLabel').textContent = zenStyles[zenStyleIndex];
+}
+function toggleZenWithTray() {
+  if (zenStyleIndex === 1 && window.electronAPI) {
+    // TRAY style — hide window entirely to tray
+    window.electronAPI.hideToTray();
+  } else {
+    toggleZen();
+  }
+}
+function resetSession() {
+  stopAllAsmrAmbients();
+  document.querySelectorAll('#asmrAmbientGrid .pill').forEach(b => b.classList.remove('ambient-active'));
+  keystrokeCount=0; timings=[]; lastKeyTime=0; mrkLastD=0; mrkLastO=1; mrkPhrasePos=0; mrkPhraseNum=0; mrkPhraseType=0; mrkEntropy=0; mrkNoteCount=0; evolveHue=260; loopHead=0; rollNotes=[]; sessionStart=Date.now(); typingIntensity=0; sharedNoteLog=[]; sharedReplayActive=false; sharedReplayIndex=0; currentScaleKey=currentMood; currentTheme='default';
+  document.getElementById('statKeys').textContent='0'; document.getElementById('statBPM').textContent='\u2014'; document.getElementById('statPhrase').textContent='\u2014'; document.getElementById('noteName').textContent='\u2014'; document.getElementById('noteSub').textContent='waiting'; document.getElementById('conductorRing').classList.remove('active');
+  showToast('Session reset. Start typing for a new melody.');
+}
+// ── EXPORT ────────────────────────────────────────────────────────────────────
+function exportAudio() {
+  if (!recDest) { showToast('Start typing first, then export.'); return; }
+  if (!isRecording) {
+    if (!window.lamejs) {
+      const s = document.createElement('script'); s.src = './lame.min.js';
+      s.onload = () => startRecording();
+      s.onerror = () => { const s2 = document.createElement('script'); s2.src = 'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js'; s2.onload = () => startRecording(); s2.onerror = () => { startRecording(true); showToast('MP3 encoder unavailable \u2014 will save as .webm instead.'); }; document.head.appendChild(s2); };
+      document.head.appendChild(s);
+    } else startRecording();
+  } else stopRecording();
+}
+function startRecording(fallbackWebm=false) {
+  try { recordedChunks=[]; const mimeType=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm'; mediaRecorder=new MediaRecorder(recDest.stream,{mimeType}); mediaRecorder.ondataavailable=e=>{if(e.data.size>0)recordedChunks.push(e.data);}; mediaRecorder.onstop=()=>{if(!fallbackWebm&&window.lamejs){convertToMp3(recordedChunks);}else{downloadBlob(new Blob(recordedChunks,{type:'audio/webm'}),'typelody-session.webm');}}; mediaRecorder.start(100); isRecording=true; document.getElementById('exportBtn').textContent='\u23f9 Stop & Save'; document.getElementById('exportBtn').style.borderColor='var(--accent)'; document.getElementById('exportBtn').style.color='var(--accent)'; showToast('Recording\u2026 play your melody, then click Stop & Save.'); } catch(err) { showToast('Recording not supported in this browser. Try Chrome or Edge.'); }
+}
+function stopRecording() { if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop(); isRecording=false; document.getElementById('exportBtn').textContent='\u2b07 Export Audio'; document.getElementById('exportBtn').style.borderColor=''; document.getElementById('exportBtn').style.color=''; showToast('Processing\u2026 your file will download shortly.'); }
+function convertToMp3(chunks) {
+  const blob=new Blob(chunks,{type:'audio/webm'}),fileReader=new FileReader();
+  fileReader.onloadend=()=>{try{const audioCtxDec=new AudioContext();audioCtxDec.decodeAudioData(fileReader.result,buffer=>{const sr=buffer.sampleRate,left=buffer.getChannelData(0),right=buffer.numberOfChannels>1?buffer.getChannelData(1):left,mp3enc=new lamejs.Mp3Encoder(2,sr,128),mp3Data=[],blockSize=1152;for(let i=0;i<left.length;i+=blockSize){const encoded=mp3enc.encodeBuffer(floatTo16Bit(left.subarray(i,i+blockSize)),floatTo16Bit(right.subarray(i,i+blockSize)));if(encoded.length>0)mp3Data.push(new Int8Array(encoded));}const flushed=mp3enc.flush();if(flushed.length>0)mp3Data.push(new Int8Array(flushed));downloadBlob(new Blob(mp3Data,{type:'audio/mp3'}),'typelody-session.mp3');showToast('Saved as MP3! Check your downloads.');},()=>{downloadBlob(blob,'typelody-session.webm');showToast('Saved as .webm (MP3 conversion failed).');});}catch(e){downloadBlob(blob,'typelody-session.webm');showToast('Saved as .webm \u2014 open with VLC or Chrome.');}};
+  fileReader.readAsArrayBuffer(blob);
+}
+function floatTo16Bit(f){const o=new Int16Array(f.length);for(let i=0;i<f.length;i++){const s=Math.max(-1,Math.min(1,f[i]));o[i]=s<0?s*0x8000:s*0x7FFF;}return o;}
+function downloadBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
+// ── SHARE ─────────────────────────────────────────────────────────────────────
+const MAX_SHARE_NOTES = 100; let sharedNoteLog = [];
+function logNoteForShare(degree){sharedNoteLog.push(degree);if(sharedNoteLog.length>MAX_SHARE_NOTES)sharedNoteLog.shift();}
+function shareLink(){
+  const params=new URLSearchParams({theme:currentTheme,mood:currentMood,instrument:currentInstrument,color:colorMode,picked:pickedColor.replace('#',''),variant:useVariantB?'a':'b',sound:soundMode,notes:sharedNoteLog.join(',')});
+  const url=location.href.split('#')[0]+'#'+params.toString();
+  navigator.clipboard.writeText(url).then(()=>{showToast('\ud83d\udd17 Link copied! Recipients will hear your exact melody.');const btn=document.getElementById('shareBtn'),orig=btn.textContent;btn.textContent='\u2713 Copied!';btn.style.borderColor='var(--accent)';btn.style.color='var(--accent)';setTimeout(()=>{btn.textContent=orig;btn.style.borderColor='';btn.style.color='';},2000);}).catch(()=>prompt('Copy this link:',url));
+}
+function restoreFromHash(){
+  if(!location.hash||location.hash.length<2)return;
+  try{
+    const params=new URLSearchParams(location.hash.slice(1));
+    if(params.get('sound'))setSoundMode(params.get('sound'));
+    if(params.get('variant')){useVariantB=params.get('variant')==='a';const lbl=document.getElementById('variantLabel'),tip=document.getElementById('variantTooltip');if(useVariantB){lbl.textContent='\u221e A';tip.innerHTML='<strong>\u221e Infinite \u2014 Variant A</strong><br><br>Click to switch to <b>Variant B</b>.';}else{lbl.textContent='\u21ba B';tip.innerHTML='<strong>\u21ba Loop \u2014 Variant B</strong><br><br>Click to switch to <b>Variant A</b>.';}}
+    if(params.get('theme')){const b=document.querySelector('#themeRow .pill[data-theme="'+params.get('theme')+'"]');if(b)setTheme(params.get('theme'),b);}
+    if(params.get('mood')){const b=document.querySelector('#moodRow .pill[onclick*="\''+params.get('mood')+'\'"]');if(b)setMood(params.get('mood'),b);}
+    if(params.get('instrument')){const inst=params.get('instrument');const row=(soundMode==='musical')?'#instrRowMusical':'#instrRowOscillator';const b=document.querySelector(row+' .pill[onclick*="\''+inst+'\'"]');if(b)setInstrument(inst,b,soundMode);}
+    if(params.get('color')){const cm=params.get('color');if(cm==='pick'&&params.get('picked')){onColorPick('#'+params.get('picked'));}else{const b=document.getElementById(cm==='evolve'?'btnColorEvolve':cm==='random'?'btnColorRandom':'btnColorPick');if(b)setColorMode(cm,b);}}
+    if(params.get('notes')){const degrees=params.get('notes').split(',').map(Number).filter(n=>!isNaN(n));if(degrees.length>0){sharedNoteLog=degrees.slice();sharedReplayIndex=0;sharedReplayActive=true;}}
+    showToast('\u2728 Shared melody loaded \u2014 start typing to play it!');
+  }catch(e){}
+}
+let sharedReplayActive=false, sharedReplayIndex=0;
+function getNextNote(){
+  if(sharedReplayActive&&sharedReplayIndex<sharedNoteLog.length){const scale=SCALES[currentScaleKey],degree=sharedNoteLog[sharedReplayIndex++],d=Math.min(degree,scale.length-1),semi=scale[d]+12;if(sharedReplayIndex>=sharedNoteLog.length)sharedReplayActive=false;return{freq:freqOf(semi),dur:0.27,degree:d,octave:1,phrase:PHRASE_NAMES[mrkPhraseType]};}
+  return useVariantB?nextNoteInfinite():nextNoteLoopA();
+}
+// ── DONATION ──────────────────────────────────────────────────────────────────
+function renderDonation(){
+  const row=document.getElementById('donationRow');
+  const w=atob('aHR0cHM6Ly93aXNlLmNvbS9wYXkvbWUva2l0c29ueTM=').replace('3','1');
+  const p=atob('aHR0cHM6Ly9wYXlwYWwubWUvQ1JhaWxsZW4=');
+  const e=atob('Y2FzcGFyLnllb3c3QGdtYWlsLmNvbQ==');
+  const text=document.createElement('span');text.className='donation-text';text.textContent='Typelody is forever free. Give your support via \u2014';
+  const wBtn=document.createElement('a');wBtn.className='donate-btn wise';wBtn.href=w;wBtn.target='_blank';wBtn.rel='noopener noreferrer';wBtn.textContent='\ud83d\udc9a Wise';
+  const pBtn=document.createElement('a');pBtn.className='donate-btn paypal';pBtn.href=p;pBtn.target='_blank';pBtn.rel='noopener noreferrer';pBtn.textContent='\ud83d\udc99 PayPal';
+  const eBtn=document.createElement('button');eBtn.className='donate-btn email';eBtn.title='Copy email address';eBtn.textContent='\u2709 Email';
+  eBtn.onclick=()=>{navigator.clipboard.writeText(e).then(()=>{const orig=eBtn.textContent;eBtn.textContent='\u2713 Copied!';eBtn.style.borderColor='var(--accent)';eBtn.style.color='var(--accent)';setTimeout(()=>{eBtn.textContent=orig;eBtn.style.borderColor='';eBtn.style.color='';},2000);}).catch(()=>{showToast('Email: paste manually after copying from about page');});};
+  row.appendChild(text);row.appendChild(wBtn);row.appendChild(pBtn);row.appendChild(eBtn);
+}
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function showToast(msg,dur=3000){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),dur);}
+// ── ASMR ENGINE ───────────────────────────────────────────────────────────────
+const ASMR_BASE = './asmr/';
+const ASMR_KEYSTROKE_VARIANTS = {
+  mechanical: ['mechanical_A','mechanical_B','mechanical_C','mechanical_D','mechanical_E','mechanical_F','mechanical_G','mechanical_H','mechanical_I','mechanical_J','mechanical_K','mechanical_L'],
+  typewriter: ['typewriter_A','typewriter_B','typewriter_C','typewriter_D','typewriter_E','typewriter_F','typewriter_G','typewriter_H','typewriter_I','typewriter_J','typewriter_K','typewriter_L'],
+};
+let asmrMood = 'mechanical';
+let asmrKeystrokeBuffers = {}, asmrKeystrokeLoaded = {};
+let asmrActiveAmbients = {}, asmrAmbientBuffers = {}, asmrAmbientLoaded = {};
+let asmrAmbientVolume = 0.4, asmrLastKeyIndex = {};
+function loadAsmrKeystroke(mood) {
+  if (asmrKeystrokeLoaded[mood]) return;
+  const ctx = getCtx();
+  const variants = ASMR_KEYSTROKE_VARIANTS[mood];
+  asmrKeystrokeBuffers[mood] = new Array(variants.length).fill(null);
+  let loaded = 0;
+  variants.forEach((name, i) => {
+    fetch(ASMR_BASE + name + '.mp3')
+      .then(r => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })
+      .then(ab => ctx.decodeAudioData(ab))
+      .then(buf => { asmrKeystrokeBuffers[mood][i] = buf; loaded++; if (loaded === variants.length) { asmrKeystrokeLoaded[mood] = true; showToast('🎹 ' + (mood==='mechanical'?'Mechanical keyboard':'Typewriter') + ' loaded!'); } })
+      .catch(() => { loaded++; });
+  });
+}
+function loadAsmrAmbient(name) {
+  if (asmrAmbientLoaded[name]) return Promise.resolve();
+  const ctx = getCtx();
+  return fetch(ASMR_BASE + name + '.mp3')
+    .then(r => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })
+    .then(ab => ctx.decodeAudioData(ab))
+    .then(buf => { asmrAmbientBuffers[name] = buf; asmrAmbientLoaded[name] = true; })
+    .catch(() => { showToast('Could not load ' + name + ' ambient'); });
+}
+function playAsmrAmbient(name) {
+  if (!asmrAmbientLoaded[name] || !asmrAmbientBuffers[name] || asmrActiveAmbients[name]) return;
+  const ctx = getCtx();
+  const src = ctx.createBufferSource(), gainNode = ctx.createGain();
+  src.buffer = asmrAmbientBuffers[name]; src.loop = true;
+  src.connect(gainNode); gainNode.connect(compressor);
+  gainNode.gain.setValueAtTime(0, ctx.currentTime);
+  gainNode.gain.linearRampToValueAtTime(asmrAmbientVolume, ctx.currentTime + 1.5);
+  src.start();
+  asmrActiveAmbients[name] = { source: src, gainNode };
+}
+function stopAsmrAmbient(name) {
+  if (!asmrActiveAmbients[name]) return;
+  const { source, gainNode } = asmrActiveAmbients[name];
+  const ctx = getCtx();
+  try { gainNode.gain.cancelScheduledValues(ctx.currentTime); gainNode.gain.setValueAtTime(gainNode.gain.value, ctx.currentTime); gainNode.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.0); source.stop(ctx.currentTime + 1.1); } catch(e) {}
+  delete asmrActiveAmbients[name];
+}
+function stopAllAsmrAmbients() { Object.keys(asmrActiveAmbients).forEach(stopAsmrAmbient); }
+function toggleAmbient(name, btn) {
+  if (asmrActiveAmbients[name]) { stopAsmrAmbient(name); btn.classList.remove('ambient-active'); }
+  else { loadAsmrAmbient(name).then(() => playAsmrAmbient(name)); btn.classList.add('ambient-active'); }
+}
+function setAmbientVolume(val) {
+  asmrAmbientVolume = parseFloat(val);
+  const ctx = getCtx();
+  Object.values(asmrActiveAmbients).forEach(({ gainNode }) => { gainNode.gain.setValueAtTime(asmrAmbientVolume, ctx.currentTime); });
+}
+function setAsmrMood(mood, btn) {
+  if (btn.classList.contains('active')) { btn.classList.remove('active'); asmrMood = null; return; }
+  asmrMood = mood;
+  document.querySelectorAll('#asmrMoodRow .pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (!asmrKeystrokeLoaded[mood]) loadAsmrKeystroke(mood);
+}
+function playAsmrKeystroke() {
+  if (!asmrMood || !asmrKeystrokeLoaded[asmrMood]) { if (asmrMood) loadAsmrKeystroke(asmrMood); return; }
+  const buffers = asmrKeystrokeBuffers[asmrMood].filter(b => b !== null);
+  if (!buffers.length) return;
+  const ctx = getCtx();
+  let idx;
+  do { idx = Math.floor(Math.random() * buffers.length); }
+  while (buffers.length > 1 && idx === asmrLastKeyIndex[asmrMood]);
+  asmrLastKeyIndex[asmrMood] = idx;
+  const src = ctx.createBufferSource(), gainNode = ctx.createGain();
+  src.buffer = buffers[idx]; src.connect(gainNode); gainNode.connect(compressor);
+  gainNode.gain.setValueAtTime(0.85, ctx.currentTime);
+  src.start();
+  src.onended = () => { try { src.disconnect(); gainNode.disconnect(); } catch(e) {} };
+}
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('resize', initCanvas);
+initCanvas(); generateLoop(); renderDonation(); restoreFromHash();
+document.getElementById('themeSection').style.display = 'none';
+document.getElementById('moodSection').style.display = 'none';
+document.getElementById('instrSection').style.display = '';
+document.getElementById('asmrMoodSection').style.display = 'none';
+document.getElementById('asmrAmbientSection').style.display = 'none';
+window.addEventListener('load', () => { setTimeout(() => loadSampledInstrument('piano'), 500); });
+</script>
+</body>
+</html>
